@@ -6,6 +6,8 @@ local M = {
 	},
 }
 
+---@param bufnr integer
+---@return nil
 local function lsp_keymaps(bufnr)
 	local opts = { noremap = true, silent = true }
 	local keymap = vim.api.nvim_buf_set_keymap
@@ -17,6 +19,9 @@ local function lsp_keymaps(bufnr)
 	keymap(bufnr, "n", "gl", "<cmd>lua vim.diagnostic.open_float()<CR>", opts)
 end
 
+---@param client vim.lsp.Client
+---@param bufnr integer
+---@return nil
 M.on_attach = function(client, bufnr)
 	lsp_keymaps(bufnr)
 
@@ -35,17 +40,20 @@ M.on_attach = function(client, bufnr)
 	end
 end
 
+---@return table
 function M.common_capabilities()
 	local capabilities = vim.lsp.protocol.make_client_capabilities()
 	capabilities.textDocument.completion.completionItem.snippetSupport = true
 	return capabilities
 end
 
+---@return nil
 M.toggle_inlay_hints = function()
 	local bufnr = vim.api.nvim_get_current_buf()
 	vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = bufnr }), { bufnr = bufnr })
 end
 
+---@return nil
 function M.config()
 	local icons = require("toofaeded.icons")
 	local diagnostic_config = {

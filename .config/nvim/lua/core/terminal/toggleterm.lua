@@ -3,6 +3,7 @@ local M = {
   event = "VeryLazy",
 }
 
+---@return nil
 function M.config()
   local execs = {
     { nil, "<M-1>", "Horizontal Terminal", "horizontal", 0.3 },
@@ -10,8 +11,11 @@ function M.config()
     { nil, "<M-3>", "Float Terminal", "float", nil },
   }
 
+  ---@return {width:integer,height:integer}
   local function get_buf_size()
     local cbuf = vim.api.nvim_get_current_buf()
+    ---@param buf {bufnr:integer}
+    ---@return boolean
     local bufinfo = vim.tbl_filter(function(buf)
       return buf.bufnr == cbuf
     end, vim.fn.getwininfo(vim.api.nvim_get_current_win()))[1]
@@ -21,6 +25,9 @@ function M.config()
     return { width = bufinfo.width, height = bufinfo.height }
   end
 
+  ---@param direction string
+  ---@param size number?
+  ---@return number?
   local function get_dynamic_terminal_size(direction, size)
     size = size
     if direction ~= "float" and tostring(size):find(".", 1, true) then
@@ -33,12 +40,16 @@ function M.config()
     end
   end
 
+  ---@param opts table
+  ---@return nil
   local exec_toggle = function(opts)
     local Terminal = require("toggleterm.terminal").Terminal
     local term = Terminal:new { cmd = opts.cmd, count = opts.count, direction = opts.direction }
     term:toggle(opts.size, opts.direction)
   end
 
+  ---@param opts table
+  ---@return nil
   local add_exec = function(opts)
     local binary = opts.cmd:match "(%S+)"
     if vim.fn.executable(binary) ~= 1 then
@@ -46,6 +57,7 @@ function M.config()
       return
     end
 
+    ---@return nil
     vim.keymap.set({ "n", "t" }, opts.keymap, function()
       exec_toggle { cmd = opts.cmd, count = opts.count, direction = opts.direction, size = opts.size() }
     end, { desc = opts.label, noremap = true, silent = true })
@@ -60,6 +72,7 @@ function M.config()
       label = exec[3],
       count = i + 100,
       direction = direction,
+      ---@return number?
       size = function()
         return get_dynamic_terminal_size(direction, exec[5])
       end,
@@ -91,6 +104,8 @@ function M.config()
     },
     winbar = {
       enabled = true,
+      ---@param term {count:integer}
+      ---@return integer
       name_formatter = function(term) --  term: Terminal
         return term.count
       end,
@@ -105,6 +120,7 @@ function M.config()
 
   vim.api.nvim_create_autocmd({ "TermEnter" }, {
     pattern = { "*" },
+    ---@return nil
     callback = function()
       vim.cmd "startinsert"
       _G.set_terminal_keymaps()
@@ -112,6 +128,7 @@ function M.config()
   })
 
   local opts = { noremap = true, silent = true }
+  ---@return nil
   function _G.set_terminal_keymaps()
     vim.api.nvim_buf_set_keymap(0, "t", "<m-h>", [[<C-\><C-n><C-W>h]], opts)
     vim.api.nvim_buf_set_keymap(0, "t", "<m-j>", [[<C-\><C-n><C-W>j]], opts)

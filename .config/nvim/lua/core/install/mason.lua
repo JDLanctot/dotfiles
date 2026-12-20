@@ -6,6 +6,7 @@ local M = {
     },
 }
 
+---@return nil
 function M.config()
     require('mason').setup {
         ui = {

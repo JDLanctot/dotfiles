@@ -9,6 +9,8 @@ local theme = {
 
 local open_tabs = {}
 
+---@param tab table
+---@return string
 local tab_name = function(tab)
   local api = require "tabby.module.api"
   local cur_win = api.get_tab_current_win(tab.id)
@@ -44,6 +46,7 @@ local tab_name = function(tab)
   end
 end
 
+---@return nil
 local tab_count = function()
   local num_tabs = #vim.api.nvim_list_tabpages()
 
@@ -53,8 +56,12 @@ local tab_count = function()
   end
 end
 
+---@param tab table
+---@return table
 local change_mark = function(tab)
   local already_marked = false
+  ---@param win table
+  ---@return string
   return tab.wins().foreach(function(win)
     local bufnr = vim.fn.getwininfo(win.id)[1].bufnr
     local bufinfo = vim.fn.getbufinfo(bufnr)[1]
@@ -67,6 +74,8 @@ local change_mark = function(tab)
   end)
 end
 
+---@param tab table
+---@return string
 local window_count = function(tab)
   local api = require "tabby.module.api"
   local win_count = #api.get_tab_wins(tab.id)
@@ -80,7 +89,10 @@ end
 return {
   "nanozuki/tabby.nvim",
   event = "VeryLazy",
+  ---@return nil
   config = function()
+    ---@param line table
+    ---@return table
     require("tabby.tabline").set(function(line)
       return {
         {
@@ -89,6 +101,8 @@ return {
           -- line.sep(" ", theme.head, theme.fill),
           line.sep(" ", theme.head, theme.fill),
         },
+        ---@param tab table
+        ---@return table
         line.tabs().foreach(function(tab)
           local hl = tab.is_current() and theme.current_tab or theme.tab
           return {

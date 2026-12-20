@@ -3,6 +3,7 @@ local M = {
   lazy = true,
 }
 
+---@return nil
 function M.config() end
 
 return M

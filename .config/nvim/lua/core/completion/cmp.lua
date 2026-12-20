@@ -43,6 +43,7 @@ local M = {
     },
 }
 
+---@return nil
 function M.config()
     local cmp = require 'cmp'
     local luasnip = require 'luasnip'
@@ -53,6 +54,7 @@ function M.config()
     vim.api.nvim_set_hl(0, "CmpItemKindTabnine", { fg = "#CA42F0" })
     vim.api.nvim_set_hl(0, "CmpItemKindEmoji", { fg = "#FDE030" })
 
+    ---@return boolean|string|nil
     local check_backspace = function()
         local col = vim.fn.col "." - 1
         return col == 0 or vim.fn.getline("."):sub(col, col):match "%s"
@@ -65,6 +67,8 @@ function M.config()
             completeopt = 'menu,menuone,preview,noselect',
         },
         snippet = {
+            ---@param args {body:string}
+            ---@return nil
             expand = function(args)
                 luasnip.lsp_expand(args.body) -- For `luasnip` users.
             end,
@@ -84,6 +88,8 @@ function M.config()
             -- Accept currently selected item. If none selected, `select` first item.
             -- Set `select` to `false` to only confirm explicitly selected items.
             ["<C-y>"] = cmp.mapping.confirm { select = true },
+            ---@param fallback fun()
+            ---@return nil
             ["<C-l>"] = cmp.mapping(function(fallback)
                 if cmp.visible() then
                     cmp.select_next_item()
@@ -102,6 +108,8 @@ function M.config()
                 "i",
                 "s",
             }),
+            ---@param fallback fun()
+            ---@return nil
             ["<C-h>"] = cmp.mapping(function(fallback)
                 if cmp.visible() then
                     cmp.select_prev_item()
@@ -117,6 +125,9 @@ function M.config()
         },
         formatting = {
             fields = { "kind", "abbr", "menu" },
+            ---@param entry table
+            ---@param vim_item table
+            ---@return table
             format = function(entry, vim_item)
                 vim_item.kind = icons.kind[vim_item.kind]
                 vim_item.menu = ({

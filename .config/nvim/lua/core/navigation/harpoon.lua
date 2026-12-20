@@ -4,22 +4,31 @@ local M = {
     dependencies = { "nvim-lua/plenary.nvim" }
 }
 
+---@return nil
 function M.config()
     local harpoon = require("harpoon")
 
     -- REQUIRED
     harpoon:setup()
 
+    ---@return nil
     vim.keymap.set("n", "<leader>a", function() harpoon:list():add() end)
+    ---@return nil
     vim.keymap.set("n", "<C-e>", function() harpoon.ui:toggle_quick_menu(harpoon:list()) end)
 
+    ---@return nil
     vim.keymap.set("n", "<C-h>", function() harpoon:list():select(1) end)
+    ---@return nil
     vim.keymap.set("n", "<C-t>", function() harpoon:list():select(2) end)
+    ---@return nil
     vim.keymap.set("n", "<C-n>", function() harpoon:list():select(3) end)
+    ---@return nil
     vim.keymap.set("n", "<C-s>", function() harpoon:list():select(4) end)
 
     -- Toggle previous & next buffers stored within Harpoon list
+    ---@return nil
     vim.keymap.set("n", "<C-S-P>", function() harpoon:list():prev() end)
+    ---@return nil
     vim.keymap.set("n", "<C-S-N>", function() harpoon:list():next() end)
 end
 

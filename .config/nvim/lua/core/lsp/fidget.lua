@@ -2,6 +2,7 @@ local M = {
   "j-hui/fidget.nvim",
 }
 
+---@return nil
 function M.config()
   require("fidget").setup {
     integration = {

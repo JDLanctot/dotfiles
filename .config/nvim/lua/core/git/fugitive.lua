@@ -3,6 +3,7 @@ local M = {
 	cmd = "Git",
 }
 
+---@return nil
 function M.config()
 	vim.keymap.set("n", "<leader>gs", ":Git<CR>")
 
@@ -12,6 +13,7 @@ function M.config()
 	autocmd("BufWinEnter", {
 		group = TooFaeded_Fugitive,
 		pattern = "*",
+		---@return nil
 		callback = function()
 			if vim.bo.filetype ~= "fugitive" then
 				return
@@ -20,6 +22,7 @@ function M.config()
 			local bufnr = vim.api.nvim_get_current_buf()
 			local opts = { buffer = bufnr, remap = false, silent = true }
 
+			---@return nil
 			local function git_commit_with_message()
 				local message = vim.fn.input("Commit message: ")
 				if message ~= "" then

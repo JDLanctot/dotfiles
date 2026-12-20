@@ -4,6 +4,7 @@ local M = {
     event = "VimEnter",
 }
 
+---@return nil
 function M.config()
     local alpha = require("alpha")
     local dashboard = require("alpha.themes.dashboard")
@@ -12,6 +13,7 @@ function M.config()
     local ascii_art = require("extras.ghosts")
     local total_plugins = require("lazy").stats().count
 
+    ---@return string
     local function footer()
         local datetime = os.date(" %d-%m-%Y   %H:%M:%S")
         local version = vim.version()
@@ -62,6 +64,7 @@ function M.config()
     vim.api.nvim_set_hl(0, "AlphaFooter", { fg = "#6366f1" })
 
     -- Auto-open dashboard when starting with nvim .
+    ---@return boolean
     local function should_skip()
         -- Skip if we have specific files as arguments (not directories)
         if vim.fn.argc() > 0 then
@@ -100,8 +103,10 @@ function M.config()
 
     -- Auto-open dashboard - delay to let session manager finish first
     vim.api.nvim_create_autocmd("VimEnter", {
+        ---@return nil
         callback = function()
             -- Add a small delay to let session restoration complete
+            ---@return nil
             vim.defer_fn(function()
                 -- Double-check we should show dashboard after session restoration
                 local current_buf = vim.api.nvim_get_current_buf()
@@ -127,6 +132,7 @@ function M.config()
     vim.cmd([[ autocmd FileType alpha setlocal nofoldenable ]])
 
     -- Manual dashboard toggle keymap
+    ---@return nil
     vim.keymap.set("n", "<leader>h", function()
         require("alpha").start()
     end, { desc = "Open Dashboard" })

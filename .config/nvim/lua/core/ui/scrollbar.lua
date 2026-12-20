@@ -1,6 +1,7 @@
 local M = {
     "petertriho/nvim-scrollbar",
     event = "BufReadPost",
+    ---@return nil
     config = function()
         require("scrollbar").setup({
             show = true,

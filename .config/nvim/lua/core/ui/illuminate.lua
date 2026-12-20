@@ -9,11 +9,16 @@ local M = {
                 providers = { "lsp" },
             },
         },
+        ---@param _ table
+        ---@param opts table
+        ---@return nil
         config = function(_, opts)
             require("illuminate").configure(opts)
+            ---@return nil
             vim.keymap.set("n", "]]", function()
                 require("illuminate").goto_next_reference()
             end, { desc = "Next Reference" })
+            ---@return nil
             vim.keymap.set("n", "[[", function()
                 require("illuminate").goto_prev_reference()
             end, { desc = "Prev Reference" })

@@ -8,6 +8,7 @@ local Ms = {
 	},
 }
 
+---@return nil
 function Ms.config()
 	require("copilot").setup({
 		panel = {

@@ -3,6 +3,7 @@ local M = {
     name = 'rose-pine',
 }
 
+---@return nil
 function M.config()
     -- vim.cmd('colorscheme rose-pine')
     require('rose-pine').setup({
@@ -11,6 +12,8 @@ function M.config()
     ColorMyPencils()
 end
 
+---@param color string?
+---@return nil
 function ColorMyPencils(color)
     color = color or "rose-pine"
     vim.cmd.colorscheme(color)

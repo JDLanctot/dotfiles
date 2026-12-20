@@ -3,6 +3,7 @@ local M = {
   event = "VeryLazy",
 }
 
+---@return nil
 function M.config()
   require "nvim-web-devicons"
 end

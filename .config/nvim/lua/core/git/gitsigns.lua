@@ -50,9 +50,16 @@ local G = {
 				row = 0,
 				col = 1,
 			},
+			---@param bufnr integer
+			---@return nil
 			on_attach = function(bufnr)
 				local gitsigns = require("gitsigns")
 
+				---@param mode string|string[]
+				---@param l string
+				---@param r string|fun()
+				---@param opts table?
+				---@return nil
 				local function map(mode, l, r, opts)
 					opts = opts or {}
 					opts.buffer = bufnr
@@ -60,6 +67,7 @@ local G = {
 				end
 
 				-- Navigation
+				---@return nil
 				map("n", "]c", function()
 					if vim.wo.diff then
 						vim.cmd.normal({ "]c", bang = true })
@@ -68,6 +76,7 @@ local G = {
 					end
 				end)
 
+				---@return nil
 				map("n", "[c", function()
 					if vim.wo.diff then
 						vim.cmd.normal({ "[c", bang = true })
@@ -80,10 +89,12 @@ local G = {
 				map("n", "<leader>hs", gitsigns.stage_hunk)
 				map("n", "<leader>hr", gitsigns.reset_hunk)
 
+				---@return nil
 				map("v", "<leader>hs", function()
 					gitsigns.stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
 				end)
 
+				---@return nil
 				map("v", "<leader>hr", function()
 					gitsigns.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
 				end)
@@ -93,16 +104,19 @@ local G = {
 				map("n", "<leader>hp", gitsigns.preview_hunk)
 				map("n", "<leader>hi", gitsigns.preview_hunk_inline)
 
+				---@return nil
 				map("n", "<leader>hb", function()
 					gitsigns.blame_line({ full = true })
 				end)
 
 				map("n", "<leader>hd", gitsigns.diffthis)
 
+				---@return nil
 				map("n", "<leader>hD", function()
 					gitsigns.diffthis("~")
 				end)
 
+				---@return nil
 				map("n", "<leader>hQ", function()
 					gitsigns.setqflist("all")
 				end)

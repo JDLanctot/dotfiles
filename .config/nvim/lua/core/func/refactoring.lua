@@ -2,6 +2,7 @@ local M = {
     "theprimeagen/refactoring.nvim",
 }
 
+---@return nil
 function M.config()
     require('refactoring').setup({})
 

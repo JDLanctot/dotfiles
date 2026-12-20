@@ -2,7 +2,9 @@ local M = {
     "folke/zen-mode.nvim",
 }
 
+---@return nil
 function M.config()
+    ---@return nil
     vim.keymap.set("n", "<leader>zz", function()
         require("zen-mode").setup {
             window = {
@@ -18,6 +20,7 @@ function M.config()
     end)
 
 
+    ---@return nil
     vim.keymap.set("n", "<leader>zZ", function()
         require("zen-mode").setup {
             window = {

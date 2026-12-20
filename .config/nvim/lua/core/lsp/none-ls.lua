@@ -5,6 +5,7 @@ local M = {
   }
 }
 
+---@return nil
 function M.config()
   local null_ls = require "null-ls"
 

@@ -5,18 +5,22 @@ local T = {
 	dependencies = { "nvim-lua/plenary.nvim" },
 }
 
+---@return nil
 function T.config()
 	local builtin = require("telescope.builtin")
 	vim.keymap.set("n", "<leader>pf", builtin.find_files, {})
 	vim.keymap.set("n", "<C-p>", builtin.git_files, {})
+	---@return nil
 	vim.keymap.set("n", "<leader>pws", function()
 		local word = vim.fn.expand("<cword>")
 		builtin.grep_string({ search = word })
 	end)
+	---@return nil
 	vim.keymap.set("n", "<leader>pWs", function()
 		local word = vim.fn.expand("<cWORD>")
 		builtin.grep_string({ search = word })
 	end)
+	---@return nil
 	vim.keymap.set("n", "<leader>ps", function()
 		builtin.grep_string({ search = vim.fn.input("Grep > ") })
 	end)
@@ -24,6 +28,7 @@ function T.config()
 	vim.keymap.set("n", "<leader>pb", builtin.buffers, {})
 	vim.keymap.set("n", "<leader>pd", "<CMD>Telescope neovim-project discover<CR>")
 	vim.keymap.set("n", "<leader>ph", "<CMD>Telescope neovim-project history<CR>")
+	---@return nil
 	vim.keymap.set("n", "<leader>n", function()
 		require("telescope").extensions.notify.notify()
 	end, { desc = "Notification History" })
@@ -46,6 +51,7 @@ local C = {
 	priority = 100,
 }
 
+---@return nil
 function C.init()
 	-- enable saving the state of plugins in the session
 	vim.opt.sessionoptions:append("globals") -- save global variables that start with an uppercase letter and contain at least one lowercase letter.

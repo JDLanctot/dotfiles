@@ -4,6 +4,7 @@ local T = {
     build = ":TSUpdate",
 }
 
+---@return nil
 function T.config()
     require('nvim-treesitter.configs').setup({
         -- A list of parser names, or "all"

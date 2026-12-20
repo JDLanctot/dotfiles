@@ -6,6 +6,7 @@ local M = {
 	},
 }
 
+---@return nil
 function M.config()
 	local colors = {
 		red = "#ca1243",
@@ -19,6 +20,7 @@ function M.config()
 
 	local icons = require("toofaeded.icons")
 
+	---@return string
 	local function modified()
 		if vim.bo.modified then
 			return "+"

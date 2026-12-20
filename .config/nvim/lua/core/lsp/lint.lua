@@ -2,6 +2,7 @@ local M = {
   'mfussenegger/nvim-lint',
 }
 
+---@return nil
 function M.config()
     require('lint').linters_by_ft = {
         javascript = { 'eslint' },
@@ -10,6 +11,7 @@ function M.config()
         typescriptreact = { 'eslint' },
     }
     vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost', 'InsertLeave' }, {
+        ---@return nil
         callback = function()
             require('lint').try_lint()
         end,

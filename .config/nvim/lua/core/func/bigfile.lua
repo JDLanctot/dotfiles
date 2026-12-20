@@ -1,6 +1,7 @@
 -- bigfile.lua - Disable heavy features for large files
 local M = {}
 
+---@return nil
 local function disable_features()
 	-- Disable syntax highlighting
 	vim.cmd("syntax off")
@@ -49,8 +50,10 @@ local function disable_features()
 	vim.notify("Big file detected. Disabled heavy features for better performance.", vim.log.levels.WARN)
 end
 
+---@return nil
 local function setup_bigfile_detection()
 	vim.api.nvim_create_autocmd("BufReadPre", {
+		---@return nil
 		callback = function()
 			local file = vim.fn.expand("<afile>")
 			if vim.fn.getfsize(file) > 1024 * 1024 then -- 1MB threshold

@@ -6,6 +6,7 @@ local M = {
     {
       's',
       mode = { 'n', 'x', 'o' },
+      ---@return nil
       function()
         require('flash').jump()
       end,
@@ -14,6 +15,7 @@ local M = {
     {
       'S',
       mode = { 'n', 'x', 'o' },
+      ---@return nil
       function()
         require('flash').treesitter()
       end,

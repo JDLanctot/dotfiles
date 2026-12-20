@@ -7,12 +7,17 @@ local M = {
     },
 }
 
+---@return nil
 function M.config()
     local api = require 'nvim-tree.api'
 
     vim.keymap.set('n', '<c-g>', api.tree.toggle)
 
+    ---@param bufnr integer
+    ---@return nil
     local function my_on_attach(bufnr)
+        ---@param desc string
+        ---@return table
         local function opts(desc)
             return {
                 desc = 'nvim-tree: ' .. desc,
