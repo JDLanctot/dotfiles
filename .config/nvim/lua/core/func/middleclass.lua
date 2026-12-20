@@ -1,6 +1,6 @@
 local M = {
-    "anuvyklack/middleclass",
-    lazy = true,
+	"anuvyklack/middleclass",
+	lazy = true,
 }
 
 return M

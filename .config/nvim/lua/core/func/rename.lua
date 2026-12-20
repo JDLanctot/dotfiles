@@ -1,9 +1,9 @@
 local M = {
-    {
-        "smjonas/inc-rename.nvim",
-        cmd = "IncRename",
-        config = true,
-    },
+	{
+		"smjonas/inc-rename.nvim",
+		cmd = "IncRename",
+		config = true,
+	},
 }
 
 return M

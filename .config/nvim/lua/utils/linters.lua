@@ -1,13 +1,13 @@
 local linters = {
 	"stylua",
-    -- "pylint",
+	-- "pylint",
 	-- "ruff",
-    "ts-standard",
-    -- "eslint_d",
+	"ts-standard",
+	-- "eslint_d",
 	-- "prettierd",
 	-- "biome",
 	-- "flake8",
-    "vale",
+	"vale",
 }
 
 return linters
