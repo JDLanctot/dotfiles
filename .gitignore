@@ -2,6 +2,24 @@
 *
 
 # But don't ignore these files
+!.config/
+!.config/nvim/
+!.config/nvim/**/
+!.config/nvim/**/*.lua
+!.claude/
+!.claude/rules/
+!.claude/rules/*.md
+!.github/
+!.github/workflows/
+!.github/workflows/lua.yml
+!.stylua.toml
+!.luarc.json
+!selene.toml
+!neovim.yml
+!checks/
+!checks/*.mjs
+!checks/package*.json
+!checks/lua-baseline.json
 !.bashrc
 !.zshenv
 !.zshrc
