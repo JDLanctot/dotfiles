@@ -2,7 +2,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import luaparse from "luaparse";
 
@@ -67,14 +67,14 @@ function available(command) {
 }
 if (available("selene") && targets.length) execFileSync("selene", targets, { stdio: "inherit" });
 if (available("lua-language-server") && targets.length) {
-    const dir = mkdtempSync("checks/workspace-");
+    const dir = mkdtempSync(resolve("checks/workspace-"));
     try {
         const runtime = process.env.VIMRUNTIME || execFileSync("nvim",
             ["--clean", "--headless", "-c", "lua io.write(vim.env.VIMRUNTIME)", "-c", "qa"],
             { encoding: "utf8" }).trim();
         if (!existsSync(join(runtime, "lua/vim"))) throw Error("Missing Neovim runtime library");
         const config = JSON.parse(readFileSync(".luarc.json", "utf8"));
-        config["workspace.library"] = [join(runtime, "lua")];
+        config["workspace.library"] = [join(runtime, "lua"), resolve(root, "lua")];
         writeFileSync(join(dir, ".luarc.json"), JSON.stringify(config));
         for (const path of targets) {
             const file = join(dir, relative(root, path));

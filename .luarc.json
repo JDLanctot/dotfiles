@@ -1,7 +1,7 @@
 {
   "runtime.version": "LuaJIT",
   "runtime.path": ["lua/?.lua", "lua/?/init.lua"],
-  "workspace.library": ["${VIMRUNTIME}/lua"],
+  "workspace.library": ["$VIMRUNTIME/lua"],
   "workspace.checkThirdParty": false,
   "diagnostics.enable": true,
   "diagnostics.libraryFiles": "Disable",
