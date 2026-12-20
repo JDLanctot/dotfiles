@@ -1,0 +1,14 @@
+---
+base: lua51
+globals:
+  vim:
+    any: true
+  jit:
+    any: true
+  bit:
+    any: true
+  spec:
+    args:
+      - type: string
+  LAZY_PLUGIN_SPEC:
+    property: new-fields

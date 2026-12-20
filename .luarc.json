@@ -1,0 +1,19 @@
+{
+  "runtime.version": "LuaJIT",
+  "runtime.path": ["lua/?.lua", "lua/?/init.lua"],
+  "workspace.library": ["${VIMRUNTIME}/lua"],
+  "workspace.checkThirdParty": false,
+  "diagnostics.enable": true,
+  "diagnostics.libraryFiles": "Disable",
+  "diagnostics.groupFileStatus": {
+    "type-check": "Any",
+    "strict": "Any",
+    "unbalanced": "Any"
+  },
+  "diagnostics.groupSeverity": {
+    "type-check": "Error",
+    "strict": "Error"
+  },
+  "type.weakUnionCheck": false,
+  "type.weakNilCheck": false
+}

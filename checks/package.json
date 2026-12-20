@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "scripts": {
+    "check": "node check-lua.mjs"
+  },
+  "devDependencies": {
+    "@johnnymorganz/stylua-bin": "2.7.0",
+    "luaparse": "0.3.1"
+  }
+}
