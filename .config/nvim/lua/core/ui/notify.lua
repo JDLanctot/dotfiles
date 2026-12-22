@@ -1,9 +1,6 @@
 local M = {
 	{
 		"rcarriga/nvim-notify",
-		dependencies = {
-			"nvim-telescope/telescope.nvim",
-		},
 		keys = {
 			{
 				"<leader>un",
@@ -24,7 +21,6 @@ local M = {
 		},
 		config = function(_, opts)
 			require("notify").setup(opts)
-			require("telescope").load_extension("notify")
 		end,
 	},
 }

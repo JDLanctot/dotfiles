@@ -1,14 +1,14 @@
 local M = {
 	"anuvyklack/windows.nvim",
-	requires = {
+	cmd = { "WindowsMaximize", "WindowsMaximizeVertically", "WindowsMaximizeHorizontally", "WindowsEqualize" },
+	dependencies = {
 		"anuvyklack/middleclass",
-		"anuvyklack/animation.nvim",
 	},
 	config = function()
 		vim.o.winwidth = 10
 		vim.o.winminwidth = 10
 		vim.o.equalalways = false
-		require("windows").setup()
+		require("windows").setup({ autowidth = { enable = false }, animation = { enable = false } })
 	end,
 }
 

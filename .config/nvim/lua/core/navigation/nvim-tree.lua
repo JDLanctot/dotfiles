@@ -1,40 +1,49 @@
 local M = {
-    "nvim-tree/nvim-tree.lua",
-    version = "*",
-    lazy = false,
-    dependencies = {
-        "nvim-tree/nvim-web-devicons",
-    },
+	"nvim-tree/nvim-tree.lua",
+	version = "*",
+	cmd = { "NvimTreeToggle", "NvimTreeOpen", "NvimTreeFindFile", "NvimTreeFocus" },
+	keys = {
+		{ "<C-g>", function() require("nvim-tree.api").tree.toggle({ focus = false }) end, desc = "Toggle file tree" },
+		{ "<leader>we", "<cmd>NvimTreeFocus<CR>", desc = "Focus file tree" },
+	},
+	dependencies = {
+		"nvim-tree/nvim-web-devicons",
+	},
 }
 
 function M.config()
-    local api = require 'nvim-tree.api'
+	local api = require("nvim-tree.api")
 
-    vim.keymap.set('n', '<c-g>', api.tree.toggle)
+	local function my_on_attach(bufnr)
+		local function opts(desc)
+			return {
+				desc = "nvim-tree: " .. desc,
+				buffer = bufnr,
+				noremap = true,
+				silent = true,
+				nowait = true,
+			}
+		end
 
-    local function my_on_attach(bufnr)
-        local function opts(desc)
-            return {
-                desc = 'nvim-tree: ' .. desc,
-                buffer = bufnr,
-                noremap = true,
-                silent = true,
-                nowait = true,
-            }
-        end
+		-- default mappings
+		api.config.mappings.default_on_attach(bufnr)
 
-        -- default mappings
-        api.config.mappings.default_on_attach(bufnr)
+		-- custom mappings
+		vim.keymap.set("n", "<c-g>", api.tree.toggle, opts("Toggle"))
+		vim.keymap.set("n", "?", api.tree.toggle_help, opts("Help"))
+	end
 
-        -- custom mappings
-        vim.keymap.set('n', '<c-g>', api.tree.toggle, opts 'Toggle')
-        vim.keymap.set('n', '?', api.tree.toggle_help, opts 'Help')
-    end
+	require("nvim-tree").setup({
+		on_attach = my_on_attach,
+		view = { width = 30 },
+		renderer = { group_empty = true },
+		update_focused_file = { enable = true, update_root = false },
+		tab = { sync = { open = true, close = true, ignore = { "^Diffview", "^diffview://" } } },
+		hijack_directories = { enable = false },
+		disable_netrw = false,
+		hijack_netrw = false, -- Collapsible navigator is gross for main nav
+	})
 
-    require('nvim-tree').setup {
-        disable_netrw = false,
-        hijack_netrw = false, -- Collapsible navigator is gross for main nav
-    }
 end
 
 return M

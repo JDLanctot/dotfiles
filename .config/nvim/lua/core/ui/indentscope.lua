@@ -1,11 +1,11 @@
 local M = {
-    {
-        'echasnovski/mini.indentscope',
-        config = function()
-            require("mini.indentscope").setup()
-        end
-    }
+	{
+		"echasnovski/mini.indentscope",
+		event = { "BufReadPost", "BufNewFile" },
+		config = function()
+			require("mini.indentscope").setup()
+		end,
+	},
 }
 
 return M
-

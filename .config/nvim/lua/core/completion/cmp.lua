@@ -1,206 +1,120 @@
 local M = {
-    'hrsh7th/nvim-cmp',
-    event = 'InsertEnter',
-    dependencies = {
-        {
-            "hrsh7th/cmp-nvim-lsp",
-            event = "InsertEnter",
-        },
-        {
-            "hrsh7th/cmp-emoji",
-            event = "InsertEnter",
-        },
-        {
-            "hrsh7th/cmp-buffer",
-            event = "InsertEnter",
-        },
-        {
-            "hrsh7th/cmp-path",
-            event = "InsertEnter",
-        },
-        {
-            "hrsh7th/cmp-cmdline",
-            event = "InsertEnter",
-        },
-        {
-            "saadparwaiz1/cmp_luasnip",
-            event = "InsertEnter",
-        },
-        {
-            "L3MON4D3/LuaSnip",
-            event = "InsertEnter",
-            dependencies = {
-                "rafamadriz/friendly-snippets",
-            },
-        },
-        {
-            'onsails/lspkind.nvim',
-            event = "InsertEnter",
-        },
-        {
-            "hrsh7th/cmp-nvim-lua",
-        },
-    },
+	"saghen/blink.cmp",
+	version = "1.*",
+	event = { "InsertEnter", "CmdlineEnter" },
+	dependencies = {
+		{ "saghen/blink.compat", version = "2.*", opts = {} },
+		"hrsh7th/cmp-emoji", "hrsh7th/cmp-nvim-lua",
+		{ "L3MON4D3/LuaSnip", dependencies = { "rafamadriz/friendly-snippets" } },
+	},
 }
 
+local function visible_buffers()
+	local visible = {}
+	for _, buf in ipairs(vim.fn.tabpagebuflist()) do
+		if vim.bo[buf].buftype == "" and not vim.b[buf].large_file then
+			visible[buf] = true
+		end
+	end
+	return vim.tbl_keys(visible)
+end
+
+-- Keep results under the entire Noice bar as the argument being typed changes.
+local function command_width()
+	return math.floor(vim.o.columns * require("core.ui.flow").bar_percent / 100)
+end
+
+local function command_position()
+	local pos = vim.g.ui_cmdline_pos
+	if not pos then return { vim.o.lines - math.max(vim.o.cmdheight, 1), 0 } end
+	if vim.fn.getcmdtype() ~= ":" then return { pos[1] - 1, pos[2] } end
+	local ctx = require("blink.cmp").get_context()
+	-- Account for the bar border and padding, then Blink’s icon and gap.
+	local left = math.max(0, math.floor((vim.o.columns - command_width() - 4) / 2))
+	return { pos[1], left + 3 - (ctx and ctx.bounds.start_col or 1) }
+end
+
 function M.config()
-    local cmp = require 'cmp'
-    local luasnip = require 'luasnip'
-    local lspkind = require 'lspkind'
-    require("luasnip/loaders/from_vscode").lazy_load()
+	local loader = require("luasnip.loaders.from_vscode")
+	loader.lazy_load()
+	loader.load({ paths = { vim.fn.stdpath("config") .. "/lua/snippets" } })
 
-    vim.api.nvim_set_hl(0, "CmpItemKindCopilot", { fg = "#6CC644" })
-    vim.api.nvim_set_hl(0, "CmpItemKindTabnine", { fg = "#CA42F0" })
-    vim.api.nvim_set_hl(0, "CmpItemKindEmoji", { fg = "#FDE030" })
-
-    local check_backspace = function()
-        local col = vim.fn.col "." - 1
-        return col == 0 or vim.fn.getline("."):sub(col, col):match "%s"
-    end
-
-    local icons = require "toofaeded.icons"
-
-    cmp.setup {
-        completion = {
-            completeopt = 'menu,menuone,preview,noselect',
-        },
-        snippet = {
-            expand = function(args)
-                luasnip.lsp_expand(args.body) -- For `luasnip` users.
-            end,
-        },
-        mapping = cmp.mapping.preset.insert {
-            ["<C-k>"] = cmp.mapping(cmp.mapping.select_prev_item(), { "i", "c" }),
-            ["<C-j>"] = cmp.mapping(cmp.mapping.select_next_item(), { "i", "c" }),
-            ["<Down>"] = cmp.mapping(cmp.mapping.select_next_item(), { "i", "c" }),
-            ["<Up>"] = cmp.mapping(cmp.mapping.select_prev_item(), { "i", "c" }),
-            ["<C-b>"] = cmp.mapping(cmp.mapping.scroll_docs(-1), { "i", "c" }),
-            ["<C-f>"] = cmp.mapping(cmp.mapping.scroll_docs(1), { "i", "c" }),
-            ["<C-Space>"] = cmp.mapping(cmp.mapping.complete(), { "i", "c" }),
-            ["<C-e>"] = cmp.mapping {
-                i = cmp.mapping.abort(),
-                c = cmp.mapping.close(),
-            },
-            -- Accept currently selected item. If none selected, `select` first item.
-            -- Set `select` to `false` to only confirm explicitly selected items.
-            ["<C-y>"] = cmp.mapping.confirm { select = true },
-            ["<C-l>"] = cmp.mapping(function(fallback)
-                if cmp.visible() then
-                    cmp.select_next_item()
-                elseif luasnip.expandable() then
-                    luasnip.expand()
-                elseif luasnip.expand_or_jumpable() then
-                    luasnip.expand_or_jump()
-                elseif check_backspace() then
-                    fallback()
-                    -- require("neotab").tabout()
-                else
-                    fallback()
-                    -- require("neotab").tabout()
-                end
-            end, {
-                "i",
-                "s",
-            }),
-            ["<C-h>"] = cmp.mapping(function(fallback)
-                if cmp.visible() then
-                    cmp.select_prev_item()
-                elseif luasnip.jumpable(-1) then
-                    luasnip.jump(-1)
-                else
-                    fallback()
-                end
-            end, {
-                "i",
-                "s",
-            }),
-        },
-        formatting = {
-            fields = { "kind", "abbr", "menu" },
-            format = function(entry, vim_item)
-                vim_item.kind = icons.kind[vim_item.kind]
-                vim_item.menu = ({
-                    nvim_lsp = "",
-                    nvim_lua = "",
-                    luasnip = "",
-                    buffer = "",
-                    path = "",
-                    emoji = "",
-                })[entry.source.name]
-
-                if entry.source.name == "emoji" then
-                    vim_item.kind = icons.misc.Smiley
-                    vim_item.kind_hl_group = "CmpItemKindEmoji"
-                end
-
-                if entry.source.name == "cmp_tabnine" then
-                    vim_item.kind = icons.misc.Robot
-                    vim_item.kind_hl_group = "CmpItemKindTabnine"
-                end
-
-                return vim_item
-            end,
-        },
-        sources = {
-            { name = "copilot" },
-            { name = "nvim_lsp" },
-            { name = "luasnip" },
-            { name = "cmp_tabnine" },
-            { name = "nvim_lua" },
-            { name = "buffer" },
-            { name = "path" },
-            { name = "calc" },
-            { name = "emoji" },
-        },
-        confirm_opts = {
-            behavior = cmp.ConfirmBehavior.Replace,
-            select = false,
-        },
-        window = {
-            completion = {
-                border = "rounded",
-                scrollbar = false,
-            },
-            documentation = {
-                border = "rounded",
-            },
-        },
-        experimental = {
-            ghost_text = false,
-        },
-    }
-
-    -- Set configuration for specific filetype.
-    cmp.setup.filetype('gitcommit', {
-        sources = cmp.config.sources({
-            { name = 'git' }, -- You can specify the `git` source if [you were installed it](https://github.com/petertriho/cmp-git).
-        }, {
-            { name = 'buffer' },
-        }),
-    })
-
-    -- Use buffer source for `/` and `?` (if you enabled `native_menu`, this won't work anymore).
-    cmp.setup.cmdline({ '/', '?' }, {
-        mapping = cmp.mapping.preset.cmdline(),
-        sources = {
-            { name = 'buffer' },
-        },
-    })
-
-    -- Use cmdline & path source for ':' (if you enabled `native_menu`, this won't work anymore).
-    cmp.setup.cmdline(':', {
-        mapping = cmp.mapping.preset.cmdline(),
-        sources = cmp.config.sources({
-            { name = 'path' },
-        }, {
-            { name = 'cmdline' },
-        }),
-    })
-
-    -- snippets
-    require('luasnip.loaders.from_vscode').load {
-        paths = { '~/.config/nvim/snippets' },
-    }
+	local sources = { "lsp", "path", "snippets", "buffer", "emoji" }
+	if vim.g.enable_copilot then table.insert(sources, "copilot") end
+	local keys = {
+		["<C-j>"] = { "select_next", "fallback" },
+		["<C-k>"] = { "select_prev", "fallback" },
+		["<Down>"] = { "select_next", "fallback" },
+		["<Up>"] = { "select_prev", "fallback" },
+		["<C-y>"] = { "select_and_accept", "fallback" },
+		["<C-e>"] = { "cancel", "fallback" },
+		["<C-Space>"] = { "show", "show_documentation", "hide_documentation", "fallback" },
+		["<C-b>"] = { "scroll_documentation_up", "fallback" },
+		["<C-f>"] = { "scroll_documentation_down", "fallback" },
+	}
+	require("blink.cmp").setup({
+		keymap = vim.tbl_extend("force", keys, {
+			preset = "default",
+			["<C-l>"] = { "select_next", function()
+				local snip = require("luasnip")
+				if snip.expandable() then snip.expand() return true end
+			end, "snippet_forward", "fallback" },
+			["<C-h>"] = { "select_prev", "snippet_backward", function(cmp)
+				if #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/signatureHelp" }) > 0 then
+					cmp.show_signature()
+					return true
+				end
+			end, "fallback" },
+		}),
+		fuzzy = { implementation = "prefer_rust" },
+		snippets = { preset = "luasnip" },
+		sources = {
+			default = sources,
+			per_filetype = { lua = { inherit_defaults = true, "nvim_lua" } },
+			providers = {
+				buffer = { min_keyword_length = 3, max_items = 8, opts = { get_bufnrs = visible_buffers } },
+				emoji = { name = "emoji", module = "blink.compat.source", min_keyword_length = 3, max_items = 3 },
+				nvim_lua = { name = "nvim_lua", module = "blink.compat.source" },
+				copilot = { name = "copilot", module = "blink.compat.source", async = true },
+			},
+		},
+		completion = {
+			list = { selection = { preselect = false, auto_insert = false } },
+			menu = {
+				border = "rounded", max_height = 10,
+				cmdline_position = command_position,
+				draw = {
+					columns = { { "kind_icon" }, { "label", "label_description", gap = 1 }, { "kind" } },
+					components = {
+						label = {
+							width = { fill = true, max = math.huge },
+							text = function(ctx)
+								local command = vim.fn.getcmdtype() == ":"
+								local width = command and command_width() - 2 or 60
+								local label = command and ctx.label or ctx.label .. ctx.label_detail
+								local length = vim.fn.strdisplaywidth(label)
+								if length > width then return vim.fn.strcharpart(label, 0, width - 1) .. "…" end
+								return command and label .. string.rep(" ", width - length) or label
+							end,
+						},
+					},
+				},
+			},
+			documentation = {
+				auto_show = true, auto_show_delay_ms = 160,
+				window = { border = "rounded", max_width = 68, max_height = 16 },
+			},
+		},
+		signature = { enabled = true, trigger = { show_on_accept = true }, window = { border = "rounded", max_width = 72 } },
+		cmdline = {
+			keymap = vim.tbl_extend("force", keys, { preset = "cmdline" }),
+			completion = {
+				list = { selection = { preselect = false, auto_insert = true } },
+				menu = { auto_show = true, draw = { columns = { { "kind_icon" }, { "label" } } } },
+				ghost_text = { enabled = false },
+			},
+		},
+	})
 end
 
 return M

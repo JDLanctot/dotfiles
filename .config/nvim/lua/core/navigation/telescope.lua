@@ -1,33 +1,50 @@
-local T = {
-	-- Telescoping
-	"nvim-telescope/telescope.nvim",
-	-- tag = "0.1.5",
-	dependencies = { "nvim-lua/plenary.nvim" },
-}
-
-function T.config()
-	local builtin = require("telescope.builtin")
-	vim.keymap.set("n", "<leader>pf", builtin.find_files, {})
-	vim.keymap.set("n", "<C-p>", builtin.git_files, {})
-	vim.keymap.set("n", "<leader>pws", function()
-		local word = vim.fn.expand("<cword>")
-		builtin.grep_string({ search = word })
-	end)
-	vim.keymap.set("n", "<leader>pWs", function()
-		local word = vim.fn.expand("<cWORD>")
-		builtin.grep_string({ search = word })
-	end)
-	vim.keymap.set("n", "<leader>ps", function()
-		builtin.grep_string({ search = vim.fn.input("Grep > ") })
-	end)
-	vim.keymap.set("n", "<leader>vh", builtin.help_tags, {})
-	vim.keymap.set("n", "<leader>pb", builtin.buffers, {})
-	vim.keymap.set("n", "<leader>pd", "<CMD>Telescope neovim-project discover<CR>")
-	vim.keymap.set("n", "<leader>ph", "<CMD>Telescope neovim-project history<CR>")
-	vim.keymap.set("n", "<leader>n", function()
-		require("telescope").extensions.notify.notify()
-	end, { desc = "Notification History" })
+local function picker(name, opts)
+	return function() require("telescope.builtin")[name](opts or {}) end
 end
+
+local T = {
+	"nvim-telescope/telescope.nvim",
+	dependencies = { "nvim-lua/plenary.nvim" },
+	cmd = "Telescope",
+	keys = {
+		{ "<leader>pf", picker("find_files"), desc = "Files" },
+		{ "<C-p>", picker("git_files"), desc = "Git files" },
+		{ "<leader>pws", picker("grep_string"), desc = "Search word" },
+		{ "<leader>pWs", function()
+			require("telescope.builtin").grep_string({ search = vim.fn.expand("<cWORD>") })
+		end, desc = "Search WORD" },
+		{ "<leader>ps", function()
+			vim.ui.input({ prompt = "Grep" }, function(query)
+				if query and query ~= "" then require("telescope.builtin").grep_string({ search = query }) end
+			end)
+		end, desc = "Search text" },
+		{ "<leader>pl", picker("live_grep"), desc = "Live grep" },
+		{ "<leader>pc", picker("git_status"), desc = "Changed files" },
+		{ "<leader>pr", picker("resume"), desc = "Resume picker" },
+		{ "<leader>vh", picker("help_tags"), desc = "Help tags" },
+		{ "<leader>pb", picker("buffers", { sort_mru = true }), desc = "Buffers" },
+		{ "<leader>pd", "<cmd>Telescope neovim-project discover<CR>", desc = "Discover projects" },
+		{ "<leader>ph", "<cmd>Telescope neovim-project history<CR>", desc = "Recent projects" },
+		{ "<leader>n", function()
+			local telescope = require("telescope")
+			telescope.load_extension("notify")
+			telescope.extensions.notify.notify()
+		end, desc = "Notification history" },
+	},
+	opts = {
+		defaults = {
+			sorting_strategy = "ascending",
+			prompt_prefix = "   ",
+			selection_caret = "▎ ",
+			layout_strategy = "flex",
+			layout_config = {
+				flex = { flip_columns = 115, flip_lines = 32 },
+				horizontal = { prompt_position = "top", width = 0.92, height = 0.85, preview_cutoff = 115 },
+				vertical = { prompt_position = "top", width = 0.94, height = 0.9, preview_cutoff = 32 },
+			},
+		},
+	},
+}
 
 local directories = require("utils.directories")
 
@@ -39,7 +56,6 @@ local C = {
 	},
 	dependencies = {
 		{ "nvim-lua/plenary.nvim" },
-		{ "nvim-telescope/telescope.nvim", tag = "0.1.5" },
 		{ "Shatur/neovim-session-manager" },
 	},
 	lazy = false,

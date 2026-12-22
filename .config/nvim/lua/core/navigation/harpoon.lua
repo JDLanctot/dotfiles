@@ -1,26 +1,24 @@
 local M = {
-    "theprimeagen/harpoon",
-    branch = "harpoon2",
-    dependencies = { "nvim-lua/plenary.nvim" }
+	"theprimeagen/harpoon",
+	branch = "harpoon2",
+	dependencies = { "nvim-lua/plenary.nvim" },
 }
 
+M.keys = {
+	{ "<leader>a", function() require("harpoon"):list():add() end, desc = "Mark file" },
+	{ "<C-e>", function()
+		local harpoon = require("harpoon")
+		harpoon.ui:toggle_quick_menu(harpoon:list())
+	end, desc = "Harpoon menu" },
+	{ "<C-S-P>", function() require("harpoon"):list():prev() end, desc = "Previous mark" },
+	{ "<C-S-N>", function() require("harpoon"):list():next() end, desc = "Next mark" },
+}
+for i, key in ipairs({ "<C-h>", "<C-t>", "<C-n>", "<C-s>" }) do
+	table.insert(M.keys, { key, function() require("harpoon"):list():select(i) end, desc = "Harpoon " .. i })
+end
+
 function M.config()
-    local harpoon = require("harpoon")
-
-    -- REQUIRED
-    harpoon:setup()
-
-    vim.keymap.set("n", "<leader>a", function() harpoon:list():add() end)
-    vim.keymap.set("n", "<C-e>", function() harpoon.ui:toggle_quick_menu(harpoon:list()) end)
-
-    vim.keymap.set("n", "<C-h>", function() harpoon:list():select(1) end)
-    vim.keymap.set("n", "<C-t>", function() harpoon:list():select(2) end)
-    vim.keymap.set("n", "<C-n>", function() harpoon:list():select(3) end)
-    vim.keymap.set("n", "<C-s>", function() harpoon:list():select(4) end)
-
-    -- Toggle previous & next buffers stored within Harpoon list
-    vim.keymap.set("n", "<C-S-P>", function() harpoon:list():prev() end)
-    vim.keymap.set("n", "<C-S-N>", function() harpoon:list():next() end)
+	require("harpoon"):setup()
 end
 
 return M

@@ -1,9 +1,5 @@
-local M = {
-    "mbbill/undotree",
+return {
+	"mbbill/undotree",
+	cmd = "UndotreeToggle",
+	keys = { { "<leader>u", "<cmd>UndotreeToggle<CR>", desc = "Undo history" } },
 }
-
-function M.config()
-    vim.keymap.set("n", "<leader>u", vim.cmd.UndotreeToggle)
-end
-
-return M

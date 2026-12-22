@@ -6,6 +6,8 @@ local Ms = {
 	--     opts = {} -- this is equalent to setup({}) function
 	-- },
 	"windwp/nvim-ts-autotag",
+	ft = { "html", "xml", "javascriptreact", "typescriptreact", "vue", "svelte", "astro" },
+	opts = {},
 }
 
 return Ms
