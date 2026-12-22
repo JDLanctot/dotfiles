@@ -1,0 +1,8 @@
+# Included only for local research checkouts.
+[core]
+    untrackedCache = true
+    preloadIndex = true
+[index]
+    version = 4
+[fetch]
+    writeCommitGraph = true

@@ -217,12 +217,30 @@ ln -sfn ~/dotfiles/.bashrc ~/.bashrc
 ln -sfn ~/dotfiles/.config/starship.toml ~/.config/starship.toml
 ```
 
-### PowerShell profile example
+### PowerShell 7 on Windows
+
+PowerShell resolves redirected Documents folders through `$PROFILE`. From the repo root,
+use these commands on a fresh installation. Merge existing profiles first, especially
+any Conda initialization block that runs the Python hook and activates base.
 
 ```powershell
-New-Item -Type Directory -Force "$HOME\Documents\PowerShell" | Out-Null
-New-Item -ItemType SymbolicLink -Force -Path "$HOME\Documents\PowerShell\Microsoft.PowerShell_profile.ps1" -Target "$HOME\dotfiles\.windows\powershell\profile.ps1"
+New-Item -ItemType Directory -Force (Split-Path $PROFILE) | Out-Null
+uv python install 3.12
+uv venv --managed-python --python 3.12 --seed "$env:LOCALAPPDATA\uv\shell"
+Copy-Item .windows/powershell/all-hosts.ps1 $PROFILE.CurrentUserAllHosts
+Copy-Item .windows/powershell/profile.ps1 $PROFILE.CurrentUserCurrentHost
 ```
+
+The all-hosts file puts the seeded Python on PATH for new shells unless a venv or
+Conda environment is inherited. It loads the local Miniconda PowerShell hook if
+installed under `C:\tools\miniconda3`. The Windows installer copies the console profile and loads the all-hosts
+settings through a managed include. It keeps unrelated all-hosts customizations
+and makes backups before changing an existing profile.
+
+Open a new tab after changing either file. Run `./.windows/powershell/Measure-Startup.ps1`
+in the same directory before and after tuning. It measures a fresh process, one prompt
+and exit, including Git status in a repository. Use `topcpu 5` for a five-second
+sample of process CPU as a percentage of total capacity.
 
 Reload profiles:
 
@@ -271,11 +289,45 @@ uv run ruff check .
 uv run ruff format .
 ```
 
-When you need legacy Conda workflows (older repos, CUDA stacks, pinned environments), Conda helpers are still available in shell configs:
-- `ca <env>` activate Conda env
-- `caz <env-or-query>` jump + activate
+### PowerShell, Bash and Zsh environment shortcuts
 
-Conda is optional and no longer the default recommendation for new projects.
+| Command | Effect |
+| --- | --- |
+| `ca` or `ua` | Create or activate the current directory’s `.venv` |
+| `caz labtrack` or `uaz labtrack` | Jump by path or zoxide query, then run `ca` |
+| `ca research` | Create or reuse a named uv environment in `%LOCALAPPDATA%\uv\envs` or `~/.local/share/uv/envs` |
+| `ca .\research` | Use an explicit local environment path |
+| `uvenvs` | List named uv environments |
+| `deactivate` | Leave the active venv |
+| `conda activate markets` | Use an existing legacy Conda environment |
+
+New environments start empty. Use `uv sync` for project dependencies, or
+`uv pip install` for packages in an activated named environment. In a venv
+without pip, the PowerShell `pip` function forwards to `uv pip`. Use `uv run`
+for project commands. A uv environment and a Conda environment with the same
+name are independent. Leave one before activating the other.
+
+### Workstation defaults
+
+Use `balanced uv run pytest -n auto` or `balanced pnpm exec vitest run` to give
+supported worker pools up to half the logical CPUs for one command. Existing
+lower limits are respected. This is a hint to individual tools. Programs that
+ignore these variables need their own flags, such as `jest --maxWorkers=50%`.
+The parent shell and running jobs keep their settings.
+
+The three setup repos include `.gitconfig-performance` only for repositories
+under `~/Research/`. It enables the untracked cache, preloading, index v4 for
+new indexes, and commit graphs on fetch. Use `git config --local core.untrackedCache false`
+on filesystems where `git update-index --test-untracked-cache` fails.
+
+On Windows, `.windows/powershell/New-ResearchEnv.ps1 -Name markets` provisions a
+named environment from a recipe. Run it before using `ca markets` on a new PC.
+The other recipes are `rewrite-ai-authorship`, `headroom` and `netrl`. Headroom
+defaults to 0.27.0. Pass `-HeadroomWheel` for a local 0.26.0 wheel. NetRL needs
+an existing checkout (override with `-NetrlPath`) and uses Windows x64 CUDA 12.4
+wheels. It links the checkout for imports and does not install system drivers.
+These recipes cover Python dependencies. They do not reproduce native Conda
+toolchains or lock every transitive version.
 
 ## Optional webdev stack
 
@@ -329,9 +381,7 @@ The setup is tuned for fast navigation and fuzzy workflows:
 - Fuzzy picking:
   - `fzf` + `bat` preview
   - default file source uses `ag` via `FZF_DEFAULT_COMMAND`
-- Conda helpers:
-  - `ca <env>` activate (legacy Conda repos)
-  - `caz <env-or-query>` jump then activate (legacy Conda repos)
+- PowerShell uv helpers include `ca`, `caz`, `uvenvs` and `deactivate`.
 - uv/Ruff helpers:
   - `uvs` sync dependencies
   - `uvr` run any command via `uv run`
@@ -352,7 +402,11 @@ The `.windows/` directory contains optional app-specific configs and tweaks for 
 - Zebar/GlazeWM
 - Registry tweak snippets under `.windows/_reg/`
 
-These are optional and can be applied selectively.
+Use Windows Startup apps for per-user launch choices. The PowerShell scripts
+`Set-ManualDiscord.ps1` and `Repair-SignIn.ps1` support `-WhatIf`. The latter
+requires elevation and only reverses the exact obsolete Rainmeter and Flow
+Launcher Winlogon entry. Both save original values under
+`%LOCALAPPDATA%\Dotfiles\Backups`.
 
 ## Troubleshooting
 

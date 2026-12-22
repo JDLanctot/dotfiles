@@ -33,8 +33,10 @@
 !.config/nvim
 !.config/nvim/*
 !.zsh/
+!.zsh/workflow.sh
 !.windows/
 !.windows/**
 
 *.log
 *.txt
+!.gitconfig-performance

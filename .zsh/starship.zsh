@@ -1,9 +1,9 @@
 
 # find out which distribution we are running on
-LFILE="/etc/*-release"
+LFILE="/etc/os-release"
 MFILE="/System/Library/CoreServices/SystemVersion.plist"
 if [[ -f $LFILE ]]; then
-  _distro=$(awk '/^ID=/' /etc/*-release | awk -F'=' '{ print tolower($2) }')
+  _distro=$(awk -F= '/^ID=/ {gsub(/"/, "", $2); print tolower($2)}' "$LFILE")
 elif [[ -f $MFILE ]]; then
   _distro="macos"
 fi

@@ -80,12 +80,11 @@
         "colorScheme": {
           "light": "rose-pine"
         },
-        "commandline": "cmd.exe /K C:\\ProgramData\\anaconda3\\Scripts\\activate.bat",
+        "commandline": "pwsh.exe -NoLogo -NoExit -Command \"conda activate base\"",
         "guid": "{5c5feee2-b2a6-4109-8f8c-45171ac94222}",
         "hidden": false,
-        "icon": "C:\\ProgramData\\anaconda3\\Menu\\anaconda-navigator.ico",
         "name": "Conda",
-        "startingDirectory": "C:/Users/jordi/Documents"
+        "startingDirectory": "%USERPROFILE%"
       },
       {
         "colorScheme": {

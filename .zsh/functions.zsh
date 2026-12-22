@@ -10,30 +10,4 @@ function fzn() {
     [ -n "$file" ] && nvim "$file"
 }
 
-# Short hand for conda activate
-function ca() {
-    conda activate $1
-}
-
-# Function for smart navigate plus conda activate
-function caz() {
-    z $1
-    conda activate $1
-}
-
-# uv + Ruff helpers
-function uvs() {
-    uv sync "$@"
-}
-
-function uvr() {
-    uv run "$@"
-}
-
-function uvt() {
-    uv run pytest "$@"
-}
-
-function rufffix() {
-    uv run ruff check . --fix && uv run ruff format .
-}
+source "$HOME/.zsh/workflow.sh"

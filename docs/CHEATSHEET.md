@@ -49,8 +49,12 @@ Beginner-friendly guide for using this dotfiles setup on Windows, Linux/WSL, and
 | Python command helper | `uvr ...` | Runs `uv run ...` |
 | Python test helper | `uvt` | Runs `uv run pytest` |
 | Ruff autofix helper | `rufffix` | Runs `ruff check --fix` then `ruff format` |
-| Legacy conda activate | `ca <env>` | Activates conda env |
-| Legacy conda jump+activate | `caz <env-or-query>` | `z` jump then `conda activate` |
+| Project environment | `ca` | Create or activate .venv |
+| Named environment | `ca <name>` | Create or activate a shared uv environment |
+| Jump and activate | `caz <project>` | Resolve the project via path or zoxide, then run ca |
+| List named environments | `uvenvs` | Show shared uv environments |
+| Reduce parallelism | `balanced uv run pytest -n auto` | Limit supported worker pools for one command |
+| Sample CPU (PowerShell) | `topcpu 5` | Show the busiest processes over five seconds |
 
 ## Daily workflow (copy/paste friendly)
 
@@ -108,8 +112,8 @@ fzn
 
 | Task | Command |
 |---|---|
-| Activate env | `ca <env>` |
-| Jump + activate | `caz <env-or-query>` |
+| Activate env | `conda activate <env>` |
+| Leave env | `conda deactivate` |
 
 Use Conda when repo tooling depends on existing Conda/CUDA stacks.
 

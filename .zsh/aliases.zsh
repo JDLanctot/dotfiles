@@ -5,9 +5,9 @@
 #alias code="open -a 'Visual Studio Code'"
 
 # COMMON ALIASES
-alias ls="exa --icons --group-directories-first"
-alias la="exa --icons --group-directories-first -all"
-alias ll="exa --icons --group-directories-first -l"
+alias ls="eza --icons --group-directories-first"
+alias la="eza --icons --group-directories-first -all"
+alias ll="eza --icons --group-directories-first -l"
 
 # EFFICIENCT ALIASES
 alias g="goto"
@@ -23,11 +23,10 @@ alias hg="history | grep " # +command
 
 # PERSONAL ALIASES
 alias grep='grep --color'
-alias python="/usr/bin/python3"
 alias distro='cat /etc/*-release'
 alias sapu='sudo apt-get update'
 alias zshc='nvim $HOME/.zshrc'
-alias p='python3'
+alias p='python'
 
 # Movements Aliases
 alias ..='cd ..'

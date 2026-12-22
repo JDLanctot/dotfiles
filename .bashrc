@@ -138,3 +138,5 @@ fi
 
 # Source goto
 [[ -s "/usr/local/share/goto.sh" ]] && source /usr/local/share/goto.sh
+command -v zoxide >/dev/null && eval "$(zoxide init bash)"
+[[ -r "$HOME/.zsh/workflow.sh" ]] && . "$HOME/.zsh/workflow.sh"
