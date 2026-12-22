@@ -1,4 +1,5 @@
 // @ts-check
+import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -21,25 +22,42 @@ function annotations(path, source) {
     const docs = new Map(tree.comments.filter(c => c.raw.startsWith("---"))
         .map(c => [c.loc.start.line, c.raw.trim()]));
     const seen = new Set();
-    /** @param {any} node @returns {void} */
-    function visit(node) {
-        if (!node || typeof node !== "object") return;
-        if (node.type === "FunctionDeclaration") {
-            count++;
-            const line = node.loc.start.line;
-            const block = [];
-            for (let i = line - 1; docs.has(i); i--) block.push(docs.get(i));
-            const params = block.map(s => s.match(/^---@param\s+(\S+?)\??\s+\S/)?.[1]).filter(Boolean);
-            const names = node.parameters.map(p => p.name ?? "...");
-            if (seen.has(line) || !block.some(s => /^---@return\s+\S/.test(s)) ||
-                params.length !== names.length || names.some(name => !params.includes(name))) {
-                throw Error(path + ":" + line + ": expected @param for each argument and @return above " + lines[line - 1].trim());
-            }
-            seen.add(line);
-        }
-        Object.values(node).forEach(visit);
+    for (const node of declarations(tree)) {
+        count++;
+        const line = node.loc.start.line;
+        const message = path + ":" + line + ": expected @param for each argument and @return above " + lines[line - 1].trim();
+        assert(!seen.has(line), message);
+        seen.add(line);
+        checkSignature(node, documentation(docs, line), message);
     }
-    visit(tree);
+}
+
+/** @param {any} node @returns {Generator<any>} */
+function* declarations(node) {
+    if (!(node instanceof Object)) return;
+    if (node.type === "FunctionDeclaration") yield node;
+    for (const child of Object.values(node)) yield* declarations(child);
+}
+
+/** @param {Map<number, string>} docs @param {number} line @returns {string[]} */
+function documentation(docs, line) {
+    const block = [];
+    for (let i = line - 1; docs.has(i); i--) block.push(docs.get(i));
+    return block;
+}
+
+/** @param {any} parameter @returns {string} */
+function parameterName(parameter) {
+    return parameter.name ?? "...";
+}
+
+/** @param {any} node @param {string[]} block @param {string} message @returns {void} */
+function checkSignature(node, block, message) {
+    const params = block.map(s => s.match(/^---@param\s+(\S+?)\??\s+\S/)?.[1]).filter(Boolean);
+    const names = node.parameters.map(parameterName);
+    assert(block.some(s => /^---@return\s+\S/.test(s)), message);
+    assert.equal(params.length, names.length, message);
+    assert(names.every(name => params.includes(name)), message);
 }
 
 for (const path of files) {
@@ -57,13 +75,16 @@ console.log(`StyLua: ${format.length} files passed. Selene/LuaLS targets: ${targ
 /** @param {string} command @returns {boolean} */
 function available(command) {
     const result = spawnSync(command, ["--version"], { stdio: "inherit" });
-    if (result.error && "code" in result.error && result.error.code === "ENOENT" && !process.env.CI) {
-        console.warn(command + " unavailable, skipped");
-        return false;
-    }
-    if (result.error) throw result.error;
-    if (result.status !== 0) throw Error(command + " failed to start");
+    if (result.error) return missingTool(command, result.error);
+    assert.equal(result.status, 0, command + " failed to start");
     return true;
+}
+/** @param {string} command @param {NodeJS.ErrnoException} error @returns {false} */
+function missingTool(command, error) {
+    assert(!process.env.CI, error);
+    if (error.code !== "ENOENT") throw error;
+    console.warn(command + " unavailable, skipped");
+    return false;
 }
 if (available("selene") && targets.length) execFileSync("selene", targets, { stdio: "inherit" });
 if (available("lua-language-server") && targets.length) {
@@ -81,7 +102,11 @@ if (available("lua-language-server") && targets.length) {
             mkdirSync(dirname(file), { recursive: true });
             writeFileSync(file, readFileSync(path));
         }
-        execFileSync("lua-language-server", ["--check=" + dir, "--checklevel=Warning", "--logpath=" + dir],
+        // LuaLS on Windows needs an absolute executable path to start its diagnostic worker.
+        const server = process.platform === "win32"
+            ? execFileSync("where.exe", ["lua-language-server.exe"], { encoding: "utf8" }).split(/\r?\n/)[0]
+            : "lua-language-server";
+        execFileSync(server, ["--check=" + dir, "--checklevel=Warning", "--logpath=" + dir],
             { stdio: "inherit" });
     } finally {
         rmSync(dir, { recursive: true, force: true });

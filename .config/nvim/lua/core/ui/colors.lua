@@ -1,24 +1,27 @@
 local M = {
-	"rose-pine/neovim",
+	[1] = "rose-pine/neovim",
 	name = "rose-pine",
 }
 
 ---@return nil
 function M.config()
-	-- vim.cmd('colorscheme rose-pine')
 	require("rose-pine").setup({
 		disable_background = true,
 	})
-	ColorMyPencils()
+	M.ColorMyPencils()
 end
 
 ---@param color string?
 ---@return nil
-function ColorMyPencils(color)
+function M.ColorMyPencils(color)
 	color = color or "rose-pine"
 	vim.cmd.colorscheme(color)
 	vim.api.nvim_set_hl(0, "Normal", { bg = "none" })
 	vim.api.nvim_set_hl(0, "NormalFloat", { bg = "none" })
 end
+
+-- Exported for the zen-mode callbacks.
+-- selene: allow(global_usage)
+_G.ColorMyPencils = M.ColorMyPencils
 
 return M

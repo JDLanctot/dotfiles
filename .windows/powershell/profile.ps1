@@ -8,7 +8,7 @@ Invoke-Expression (zoxide init powershell | Out-String)
 
 # Let PSFzf own subsequent key presses. Invoke its matching handler immediately
 # so the first shortcut works even when the module hasn't been loaded yet.
-function Invoke-FirstFzfKey($handler) {
+function Invoke-FirstFzfKey([string]$handler) {
     $module = Import-Module PSFzf -Global -PassThru -ErrorAction Stop
     Set-PsFzfOption -PSReadlineChordProvider 'Ctrl+t' -PSReadlineChordReverseHistory 'Ctrl+r' -PSReadlineChordSetLocation 'Alt+c'
     & $module { param($name) & $name } $handler
@@ -175,7 +175,6 @@ if (Test-Path($ChocolateyProfile)) {
 $ClaudeCategoriesScript = "$HOME\Skill Foundry\tools\claude-categories.ps1"
 if (Test-Path $ClaudeCategoriesScript) { . $ClaudeCategoriesScript }
 
-# --- SST dev process helpers ---
 # On Windows, Ctrl+C on `pnpm dev` can orphan sst.exe / node children, leaving
 # multiple orchestrators fighting over Pulumi state ("Access is denied" on
 # deploy). These find/kill them. Pass -Match to scope to a repo (default: legal-locker).

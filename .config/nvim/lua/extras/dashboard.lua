@@ -1,5 +1,5 @@
 local M = {
-	"goolord/alpha-nvim",
+	[1] = "goolord/alpha-nvim",
 	dependencies = { "nvim-tree/nvim-web-devicons" },
 	event = "VimEnter",
 }
@@ -58,7 +58,6 @@ function M.config()
 		dashboard.button("q", "  " .. icons.ui.SignOut .. "  Quit NVIM", ":qa<CR>"),
 	}
 
-	-- Set footer
 	dashboard.section.footer.val = footer()
 
 	-- Set up highlight groups with purple theme (fallback colors)
@@ -79,7 +78,7 @@ function M.config()
 			for i = 0, vim.fn.argc() - 1 do
 				local arg = vim.fn.argv(i)
 				-- If we have a specific file (not . or directory), skip dashboard
-				if arg ~= "." and vim.fn.isdirectory(arg) == 0 then
+				if type(arg) == "string" and arg ~= "." and vim.fn.isdirectory(arg) == 0 then
 					return true
 				end
 			end
@@ -119,7 +118,7 @@ function M.config()
 				-- Double-check we should show dashboard after session restoration
 				local current_buf = vim.api.nvim_get_current_buf()
 				local buf_name = vim.api.nvim_buf_get_name(current_buf)
-				local buf_filetype = vim.api.nvim_buf_get_option(current_buf, "filetype")
+				local buf_filetype = vim.bo[current_buf].filetype
 
 				-- Show dashboard if:
 				-- 1. No specific file arguments were passed, OR

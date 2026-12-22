@@ -1,40 +1,40 @@
 local M = {
-	"hrsh7th/nvim-cmp",
+	[1] = "hrsh7th/nvim-cmp",
 	event = "InsertEnter",
 	dependencies = {
 		{
-			"hrsh7th/cmp-nvim-lsp",
+			[1] = "hrsh7th/cmp-nvim-lsp",
 			event = "InsertEnter",
 		},
 		{
-			"hrsh7th/cmp-emoji",
+			[1] = "hrsh7th/cmp-emoji",
 			event = "InsertEnter",
 		},
 		{
-			"hrsh7th/cmp-buffer",
+			[1] = "hrsh7th/cmp-buffer",
 			event = "InsertEnter",
 		},
 		{
-			"hrsh7th/cmp-path",
+			[1] = "hrsh7th/cmp-path",
 			event = "InsertEnter",
 		},
 		{
-			"hrsh7th/cmp-cmdline",
+			[1] = "hrsh7th/cmp-cmdline",
 			event = "InsertEnter",
 		},
 		{
-			"saadparwaiz1/cmp_luasnip",
+			[1] = "saadparwaiz1/cmp_luasnip",
 			event = "InsertEnter",
 		},
 		{
-			"L3MON4D3/LuaSnip",
+			[1] = "L3MON4D3/LuaSnip",
 			event = "InsertEnter",
 			dependencies = {
 				"rafamadriz/friendly-snippets",
 			},
 		},
 		{
-			"onsails/lspkind.nvim",
+			[1] = "onsails/lspkind.nvim",
 			event = "InsertEnter",
 		},
 		{
@@ -47,18 +47,12 @@ local M = {
 function M.config()
 	local cmp = require("cmp")
 	local luasnip = require("luasnip")
-	local lspkind = require("lspkind")
+	require("lspkind")
 	require("luasnip/loaders/from_vscode").lazy_load()
 
 	vim.api.nvim_set_hl(0, "CmpItemKindCopilot", { fg = "#6CC644" })
 	vim.api.nvim_set_hl(0, "CmpItemKindTabnine", { fg = "#CA42F0" })
 	vim.api.nvim_set_hl(0, "CmpItemKindEmoji", { fg = "#FDE030" })
-
-	---@return boolean|string|nil
-	local check_backspace = function()
-		local col = vim.fn.col(".") - 1
-		return col == 0 or vim.fn.getline("."):sub(col, col):match("%s")
-	end
 
 	local icons = require("toofaeded.icons")
 
@@ -97,12 +91,8 @@ function M.config()
 					luasnip.expand()
 				elseif luasnip.expand_or_jumpable() then
 					luasnip.expand_or_jump()
-				elseif check_backspace() then
-					fallback()
-					-- require("neotab").tabout()
 				else
 					fallback()
-					-- require("neotab").tabout()
 				end
 			end, {
 				"i",
@@ -181,7 +171,6 @@ function M.config()
 		},
 	})
 
-	-- Set configuration for specific filetype.
 	cmp.setup.filetype("gitcommit", {
 		sources = cmp.config.sources({
 			{ name = "git" }, -- You can specify the `git` source if [you were installed it](https://github.com/petertriho/cmp-git).

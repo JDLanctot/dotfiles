@@ -20,7 +20,6 @@ local tab_name = function(tab)
 	local current_bufnr = vim.fn.getwininfo(cur_win)[1].bufnr
 	local current_bufinfo = vim.fn.getbufinfo(current_bufnr)[1]
 	local current_buf_name = vim.fn.fnamemodify(current_bufinfo.name, ":t")
-	-- local no_extension = vim.fn.fnamemodify(current_bufinfo.name, ":p:r")
 
 	if string.find(current_buf_name, "NvimTree") ~= nil then
 		return "[File Explorer]"
@@ -56,38 +55,8 @@ local tab_count = function()
 	end
 end
 
----@param tab table
----@return table
-local change_mark = function(tab)
-	local already_marked = false
-	---@param win table
-	---@return string
-	return tab.wins().foreach(function(win)
-		local bufnr = vim.fn.getwininfo(win.id)[1].bufnr
-		local bufinfo = vim.fn.getbufinfo(bufnr)[1]
-		if not already_marked and bufinfo.changed == 1 then
-			already_marked = true
-			return " "
-		else
-			return ""
-		end
-	end)
-end
-
----@param tab table
----@return string
-local window_count = function(tab)
-	local api = require("tabby.module.api")
-	local win_count = #api.get_tab_wins(tab.id)
-	if win_count == 1 then
-		return ""
-	else
-		return "[" .. win_count .. "]"
-	end
-end
-
 return {
-	"nanozuki/tabby.nvim",
+	[1] = "nanozuki/tabby.nvim",
 	event = "VeryLazy",
 	---@return nil
 	config = function()
@@ -95,26 +64,22 @@ return {
 		---@return table
 		require("tabby.tabline").set(function(line)
 			return {
-				{
-					{ " 󰓩  ", hl = theme.head },
-					{ tab_count(), hl = theme.head },
+				[1] = {
+					{ [1] = " 󰓩  ", hl = theme.head },
+					{ [1] = tab_count(), hl = theme.head },
 					-- line.sep(" ", theme.head, theme.fill),
 					line.sep(" ", theme.head, theme.fill),
 				},
 				---@param tab table
 				---@return table
-				line.tabs().foreach(function(tab)
+				[2] = line.tabs().foreach(function(tab)
 					local hl = tab.is_current() and theme.current_tab or theme.tab
 					return {
 						-- line.sep("", hl, theme.fill),
-						line.sep("", hl, theme.fill),
-						tab.is_current() and "" or "",
-						tab_name(tab),
-						-- tab.close_btn("󰅖 "),
-						-- window_count(tab),
-						-- change_mark(tab),
-						-- line.sep(" ", hl, theme.fill),
-						line.sep(" ", hl, theme.fill),
+						[1] = line.sep("", hl, theme.fill),
+						[2] = tab.is_current() and "" or "",
+						[3] = tab_name(tab),
+						[4] = line.sep(" ", hl, theme.fill),
 						hl = hl,
 						margin = " ",
 					}

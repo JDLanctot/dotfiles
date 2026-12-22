@@ -71,11 +71,14 @@ local TooFaededGroup = augroup("TooFaeded", {})
 local autocmd = vim.api.nvim_create_autocmd
 local yank_group = augroup("HighlightYank", {})
 
+-- Public reload helper for :lua R("module").
 ---@param name string
 ---@return nil
-function R(name)
+local function reload(name)
 	require("plenary.reload").reload_module(name)
 end
+-- selene: allow(global_usage)
+_G.R = reload
 
 autocmd("TextYankPost", {
 	group = yank_group,
@@ -122,8 +125,6 @@ autocmd("LspAttach", {
 		vim.keymap.set("n", "<leader>vd", function()
 			vim.diagnostic.open_float()
 		end, opts)
-		-- vim.keymap.set("n", "[d", function() vim.diagnostic.goto_next() end, opts)
-		-- vim.keymap.set("n", "]d", function() vim.diagnostic.goto_prev() end, opts)
 		---@return nil
 		vim.keymap.set("n", "<leader>vca", function()
 			vim.lsp.buf.code_action()

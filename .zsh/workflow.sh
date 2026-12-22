@@ -36,7 +36,13 @@ balanced() (
     workers=$(( $(getconf _NPROCESSORS_ONLN 2>/dev/null || sysctl -n hw.logicalcpu || echo 2) / 2 ))
     (( workers > 0 )) || workers=1
     for key in OMP_NUM_THREADS OPENBLAS_NUM_THREADS MKL_NUM_THREADS NUMEXPR_NUM_THREADS RAYON_NUM_THREADS CARGO_BUILD_JOBS CMAKE_BUILD_PARALLEL_LEVEL GOMAXPROCS VITEST_MAX_THREADS VITEST_MAX_FORKS PYTEST_XDIST_AUTO_NUM_WORKERS; do
-        if [[ -n ${ZSH_VERSION:-} ]]; then current=${(P)key}; else current=${!key}; fi
+        if [[ -n ${ZSH_VERSION:-} ]]; then
+            # Zsh uses (P) for indirect expansion.
+            # shellcheck disable=SC2296
+            current=${(P)key}
+        else
+            current=${!key}
+        fi
         if [[ -z "$current" || ( "$current" =~ ^[0-9]+$ && "$current" -gt "$workers" ) ]]; then
             export "$key=$workers"
         fi
