@@ -12,6 +12,7 @@
 !.github/
 !.github/workflows/
 !.github/workflows/lua.yml
+!.gitattributes
 !.stylua.toml
 !.luarc.json
 !selene.toml
@@ -30,8 +31,10 @@
 !.julia/config/startup.jl
 
 # And don't ignore these directories and their contents
-!.config/nvim
+!.config/
+!.config/nvim/
 !.config/nvim/*
+!.config/nvim/lua/**
 !.zsh/
 !.zsh/workflow.sh
 !.windows/

@@ -88,17 +88,24 @@ function missingTool(command, error) {
 }
 if (available("selene") && targets.length) execFileSync("selene", targets, { stdio: "inherit" });
 if (available("lua-language-server") && targets.length) {
-    const dir = mkdtempSync(resolve("checks/workspace-"));
+    const temp = mkdtempSync(resolve("checks/workspace-"));
+    const dir = join(temp, "project");
     try {
         const runtime = process.env.VIMRUNTIME || execFileSync("nvim",
             ["--clean", "--headless", "-c", "lua io.write(vim.env.VIMRUNTIME)", "-c", "qa"],
             { encoding: "utf8" }).trim();
         if (!existsSync(join(runtime, "lua/vim"))) throw Error("Missing Neovim runtime library");
         const config = JSON.parse(readFileSync(".luarc.json", "utf8"));
-        config["workspace.library"] = [join(runtime, "lua"), resolve(root, "lua")];
+        // Keep checked modules out of the library so LuaLS sees each declaration once.
+        const library = join(temp, "library");
+        mkdirSync(dir);
+        mkdirSync(library);
+        config["workspace.library"] = [join(runtime, "lua"), library];
         writeFileSync(join(dir, ".luarc.json"), JSON.stringify(config));
-        for (const path of targets) {
-            const file = join(dir, relative(root, path));
+        for (const path of files) {
+            const checked = targets.includes(path);
+            if (!checked && !path.startsWith(root + "/lua/")) continue;
+            const file = checked ? join(dir, relative(root, path)) : join(library, relative(root + "/lua", path));
             mkdirSync(dirname(file), { recursive: true });
             writeFileSync(file, readFileSync(path));
         }
@@ -109,6 +116,6 @@ if (available("lua-language-server") && targets.length) {
         execFileSync(server, ["--check=" + dir, "--checklevel=Warning", "--logpath=" + dir],
             { stdio: "inherit" });
     } finally {
-        rmSync(dir, { recursive: true, force: true });
+        rmSync(temp, { recursive: true, force: true });
     }
 }

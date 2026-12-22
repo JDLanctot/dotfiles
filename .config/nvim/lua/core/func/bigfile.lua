@@ -1,69 +1,64 @@
--- bigfile.lua - Disable heavy features for large files
-local M = {}
+-- Large logs should not stop language servers or turn off syntax in other windows.
+local group = vim.api.nvim_create_augroup("LargeFile", { clear = true })
+vim.api.nvim_create_autocmd("BufReadPre", {
+	group = group,
+	---@param args vim.api.keyset.create_autocmd.callback_args
+	---@return nil
+	callback = function(args)
+		if vim.fn.getfsize(args.file) <= 1024 * 1024 then
+			return
+		end
+		vim.b[args.buf].large_file = true
+		vim.b[args.buf].miniindentscope_disable = true
+		vim.bo[args.buf].undofile = false
+		vim.bo[args.buf].swapfile = false
+		vim.opt_local.spell = false
+		vim.opt_local.colorcolumn = ""
+		vim.opt_local.signcolumn = "no"
+	end,
+})
 
----@return nil
-local function disable_features()
-	-- Disable syntax highlighting
-	vim.cmd("syntax off")
-
-	-- Disable treesitter
-	local ok, ts = pcall(require, "nvim-treesitter.configs")
-	if ok then
-		vim.cmd("TSBufDisable highlight")
-		vim.cmd("TSBufDisable indent")
-		vim.cmd("TSBufDisable incremental_selection")
-	end
-
-	-- Disable LSP
-	vim.cmd("LspStop")
-
-	-- Disable illuminate
-	local illuminate_ok, illuminate = pcall(require, "illuminate")
-	if illuminate_ok then
-		illuminate.pause_buf()
-	end
-
-	-- Disable indent guides
-	local mini_ok = pcall(require, "mini.indentscope")
-	if mini_ok then
-		vim.b.miniindentscope_disable = true
-	end
-
-	-- Disable gitsigns
-	local gitsigns_ok, gitsigns = pcall(require, "gitsigns")
-	if gitsigns_ok then
-		gitsigns.detach()
-	end
-
-	-- Set basic options for performance
-	vim.opt_local.spell = false
-	vim.opt_local.swapfile = false
-	vim.opt_local.undofile = false
-	vim.opt_local.breakindent = false
-	vim.opt_local.colorcolumn = ""
-	vim.opt_local.statuscolumn = ""
-	vim.opt_local.signcolumn = "no"
-	vim.opt_local.foldcolumn = "0"
-	vim.opt_local.winbar = ""
-
-	-- Notify user
-	vim.notify("Big file detected. Disabled heavy features for better performance.", vim.log.levels.WARN)
-end
-
----@return nil
-local function setup_bigfile_detection()
-	vim.api.nvim_create_autocmd("BufReadPre", {
+vim.api.nvim_create_autocmd("LspAttach", {
+	group = group,
+	---@param args vim.api.keyset.create_autocmd.callback_args
+	---@return nil
+	callback = function(args)
+		if not vim.b[args.buf].large_file then
+			return
+		end
 		---@return nil
-		callback = function()
-			local file = vim.fn.expand("<afile>")
-			if vim.fn.getfsize(file) > 1024 * 1024 then -- 1MB threshold
-				disable_features()
+		vim.schedule(function()
+			if vim.api.nvim_buf_is_valid(args.buf) and vim.lsp.buf_is_attached(args.buf, args.data.client_id) then
+				vim.lsp.buf_detach_client(args.buf, args.data.client_id)
 			end
-		end,
-	})
-end
+		end)
+	end,
+})
 
--- Call setup
-setup_bigfile_detection()
-
-return M
+vim.api.nvim_create_autocmd("BufReadPost", {
+	group = group,
+	---@param args vim.api.keyset.create_autocmd.callback_args
+	---@return nil
+	callback = function(args)
+		if not vim.b[args.buf].large_file then
+			return
+		end
+		---@return nil
+		vim.schedule(function()
+			if not vim.api.nvim_buf_is_loaded(args.buf) then
+				return
+			end
+			---@return nil
+			vim.api.nvim_buf_call(args.buf, function()
+				vim.bo.syntax = "OFF"
+				vim.treesitter.stop(args.buf)
+				if package.loaded.illuminate then
+					require("illuminate").pause_buf()
+				end
+				if package.loaded.gitsigns then
+					require("gitsigns").detach(args.buf)
+				end
+			end)
+		end)
+	end,
+})

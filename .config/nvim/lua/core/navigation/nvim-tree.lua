@@ -1,7 +1,18 @@
 local M = {
-	"nvim-tree/nvim-tree.lua",
+	[1] = "nvim-tree/nvim-tree.lua",
 	version = "*",
-	lazy = false,
+	cmd = { "NvimTreeToggle", "NvimTreeOpen", "NvimTreeFindFile", "NvimTreeFocus" },
+	keys = {
+		{
+			[1] = "<C-g>",
+			---@return nil
+			[2] = function()
+				require("nvim-tree.api").tree.toggle({ focus = false })
+			end,
+			desc = "Toggle file tree",
+		},
+		{ [1] = "<leader>we", [2] = "<cmd>NvimTreeFocus<CR>", desc = "Focus file tree" },
+	},
 	dependencies = {
 		"nvim-tree/nvim-web-devicons",
 	},
@@ -10,8 +21,6 @@ local M = {
 ---@return nil
 function M.config()
 	local api = require("nvim-tree.api")
-
-	vim.keymap.set("n", "<c-g>", api.tree.toggle)
 
 	---@param bufnr integer
 	---@return nil
@@ -37,6 +46,12 @@ function M.config()
 	end
 
 	require("nvim-tree").setup({
+		on_attach = my_on_attach,
+		view = { width = 30 },
+		renderer = { group_empty = true },
+		update_focused_file = { enable = true, update_root = false },
+		tab = { sync = { open = true, close = true, ignore = { "^Diffview", "^diffview://" } } },
+		hijack_directories = { enable = false },
 		disable_netrw = false,
 		hijack_netrw = false, -- Collapsible navigator is gross for main nav
 	})

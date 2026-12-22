@@ -1,28 +1,27 @@
-local M = {
-	{
-		"rcarriga/nvim-notify",
-		keys = {
-			{
-				"<leader>un",
-				---@return nil
-				function()
-					require("notify").dismiss({ silent = true, pending = true })
-				end,
-				desc = "Dismiss all Notifications",
-			},
+return {
+	[1] = "folke/which-key.nvim",
+	event = "VeryLazy",
+	opts = {
+		delay = 280,
+		win = { border = "rounded" },
+		spec = {
+			{ [1] = "<leader>p", group = "Find" },
+			{ [1] = "<leader>g", group = "Git review" },
+			{ [1] = "<leader>c", group = "Conflicts" },
+			{ [1] = "<leader>w", group = "Windows" },
+			{ [1] = "<leader><Tab>", group = "Tabs" },
+			{ [1] = "<leader>v", group = "Code" },
+			{ [1] = "<leader>t", group = "Terminals and trouble" },
 		},
-		opts = {
-			timeout = 3000,
-			---@return integer
-			max_height = function()
-				return math.floor(vim.o.lines * 0.75)
+	},
+	keys = {
+		{
+			[1] = "<leader>?",
+			---@return nil
+			[2] = function()
+				require("which-key").show({ global = false })
 			end,
-			---@return integer
-			max_width = function()
-				return math.floor(vim.o.columns * 0.75)
-			end,
+			desc = "Buffer shortcuts",
 		},
 	},
 }
-
-return M

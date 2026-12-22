@@ -1,5 +1,7 @@
 local M = {
-	"folke/trouble.nvim",
+	[1] = "folke/trouble.nvim",
+	cmd = "Trouble",
+	keys = { "<leader>tt", "<leader>tn", "<leader>tp" },
 	dependencies = { "nvim-tree/nvim-web-devicons" },
 	opts = {
 		-- your configuration comes here

@@ -1,5 +1,5 @@
 local M = {
-	"akinsho/toggleterm.nvim",
+	[1] = "akinsho/toggleterm.nvim",
 	event = "VeryLazy",
 }
 
@@ -14,7 +14,7 @@ function M.config()
 	---@return {width:integer,height:integer}
 	local function get_buf_size()
 		local cbuf = vim.api.nvim_get_current_buf()
-		---@param buf {bufnr:integer}
+		---@param buf {bufnr:integer,width:integer,height:integer}
 		---@return boolean
 		local bufinfo = vim.tbl_filter(function(buf)
 			return buf.bufnr == cbuf
@@ -30,7 +30,9 @@ function M.config()
 	---@return number?
 	local function get_dynamic_terminal_size(direction, size)
 		size = size
+		-- Only the floating terminal omits its size.
 		if direction ~= "float" and tostring(size):find(".", 1, true) then
+			---@cast size number
 			size = math.min(size, 1.0)
 			local buf_sizes = get_buf_size()
 			local buf_size = direction == "horizontal" and buf_sizes.height or buf_sizes.width
@@ -123,11 +125,13 @@ function M.config()
 		---@return nil
 		callback = function()
 			vim.cmd("startinsert")
+			-- selene: allow(global_usage)
 			_G.set_terminal_keymaps()
 		end,
 	})
 
 	local opts = { noremap = true, silent = true }
+	-- selene: allow(global_usage)
 	---@return nil
 	function _G.set_terminal_keymaps()
 		vim.api.nvim_buf_set_keymap(0, "t", "<m-h>", [[<C-\><C-n><C-W>h]], opts)

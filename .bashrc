@@ -15,8 +15,11 @@ eval "$(starship init bash)"
 eval "$(zoxide init bash)"
 
 # Set up fzf key bindings and fuzzy completion
+# shellcheck source=/dev/null
 [[ -f ~/.fzf.bash ]] && source ~.fzf.bash
+# shellcheck source=/dev/null
 source /usr/share/doc/fzf/examples/key-bindings.bash
+# shellcheck source=/dev/null
 source /usr/share/doc/fzf/examples/completion.bash
 export FZF_DEFAULT_OPTS="--height 40% --reverse --border"
 export FZF_DEFAULT_SORT="true"
@@ -35,7 +38,9 @@ export PATH=$PATH:/usr/local/zig
 
 # NVM directory
 export NVM_DIR="$HOME/.nvm"
+# shellcheck source=/dev/null
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+# shellcheck source=/dev/null
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
 
@@ -106,7 +111,9 @@ esac
 
 # enable color support of ls and also add handy aliases
 if [ -x /usr/bin/dircolors ]; then
-    test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
+    if ! { test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)"; }; then
+        eval "$(dircolors -b)"
+    fi
     alias ls='ls --color=auto'
     #alias dir='dir --color=auto'
     #alias vdir='vdir --color=auto'
@@ -133,13 +140,16 @@ unset bash_config
 # sources /etc/bash.bashrc).
 if ! shopt -oq posix; then
   if [ -f /usr/share/bash-completion/bash_completion ]; then
+    # shellcheck source=/dev/null
     . /usr/share/bash-completion/bash_completion
   elif [ -f /etc/bash_completion ]; then
+    # shellcheck source=/dev/null
     . /etc/bash_completion
   fi
 fi
 
 # Source goto
+# shellcheck source=/dev/null
 [[ -s "/usr/local/share/goto.sh" ]] && source /usr/local/share/goto.sh
 command -v zoxide >/dev/null && eval "$(zoxide init bash)"
 [[ -r "$HOME/.zsh/workflow.sh" ]] && . "$HOME/.zsh/workflow.sh"

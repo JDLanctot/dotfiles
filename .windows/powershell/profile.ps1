@@ -1,3 +1,6 @@
+﻿[Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSAvoidUsingInvokeExpression", "", Justification = "Starship and zoxide emit initialization code for the current interactive session.")]
+param()
+
 $env:EDITOR = "code"
 $env:VISUAL = "code"
 $env:STARSHIP_CONFIG = "$HOME\.starship\starship.toml"
@@ -188,6 +191,7 @@ function sstps {
 }
 
 function sstkill {
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute("PSAvoidUsingWriteHost", "", Justification = "Display color-coded process status without writing to the pipeline.")]
     param([string]$Match = 'legal-locker')
     $procs = Get-CimInstance Win32_Process | Where-Object {
         (($_.Name -eq 'sst.exe') -or

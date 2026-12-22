@@ -1,5 +1,7 @@
 local M = {
-	"williamboman/mason.nvim",
+	[1] = "williamboman/mason.nvim",
+	event = { "BufReadPre", "BufNewFile" },
+	cmd = { "Mason", "MasonInstall", "MasonUpdate", "MasonToolsInstall" },
 	dependencies = {
 		"williamboman/mason-lspconfig.nvim",
 		"WhoIsSethDaniel/mason-tool-installer.nvim",

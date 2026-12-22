@@ -1,5 +1,5 @@
 local M = {
-	"laytan/cloak.nvim",
+	[1] = "laytan/cloak.nvim",
 	event = "VeryLazy",
 }
 

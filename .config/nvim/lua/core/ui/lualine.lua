@@ -1,5 +1,6 @@
 local M = {
-	"nvim-lualine/lualine.nvim",
+	[1] = "nvim-lualine/lualine.nvim",
+	event = "VeryLazy",
 	dependencies = {
 		"nvim-tree/nvim-web-devicons",
 		"AndreM222/copilot-lualine",
@@ -21,7 +22,7 @@ function M.config()
 	local icons = require("toofaeded.icons")
 
 	---@return string
-	local function modified()
+	local function _modified()
 		if vim.bo.modified then
 			return "+"
 		elseif vim.bo.modifiable == false or vim.bo.readonly == true then
@@ -39,13 +40,13 @@ function M.config()
 			lualine_a = { "mode" },
 			lualine_b = {
 				{
-					"filename",
+					[1] = "filename",
 					path = 3,
 				},
 			},
 			lualine_c = {
 				{
-					"diagnostics",
+					[1] = "diagnostics",
 					sources = { "nvim_diagnostic" },
 					sections = { "error", "warn", "info", "hint" },
 					diagnostics_color = {
@@ -61,7 +62,7 @@ function M.config()
 			},
 			lualine_x = {
 				{
-					"copilot",
+					[1] = "copilot",
 					-- Default values
 					symbols = {
 						status = {
@@ -90,7 +91,7 @@ function M.config()
 			lualine_y = {
 				"branch",
 				{
-					"diff",
+					[1] = "diff",
 					symbols = icons.lualine_git,
 					diff_color = {
 						added = { fg = colors.green },

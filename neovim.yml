@@ -1,6 +1,8 @@
 ---
 base: lua51
 globals:
+  package.config:
+    property: read-only
   vim:
     any: true
   jit:

@@ -3,16 +3,20 @@ require("toofaeded.set")
 require("toofaeded.launch")
 
 -- Spec the core plugins individually so we can choose to disable them
-spec("core.completion.copilot")
+if vim.g.enable_copilot then
+	spec("core.completion.copilot")
+end
 spec("core.completion.cmp")
 
 spec("core.errors.trouble")
 
-spec("core.func.bigfile")
+require("core.func.bigfile")
 spec("core.func.matchup")
 spec("core.func.middleclass")
 spec("core.func.multiline")
-spec("core.func.refactoring")
+if vim.g.enable_refactoring then
+	spec("core.func.refactoring")
+end
 spec("core.func.rename")
 spec("core.func.undotree")
 
@@ -51,6 +55,7 @@ spec("core.ui.lualine")
 spec("core.ui.notify")
 spec("core.ui.pairs")
 spec("core.ui.whichkey")
+spec("core.ui.popups")
 spec("core.ui.windows")
 
 -- Spec the core plugins individually so we can choose to disable them
@@ -64,6 +69,8 @@ spec("extras.vimtex")
 
 -- Require the lazy after so it setups the spec'd plugins
 require("core.install.lazy")
+require("core.ui.flow").setup()
+require("core.ui.tabs")
 
 local augroup = vim.api.nvim_create_augroup
 local TooFaededGroup = augroup("TooFaeded", {})
@@ -71,21 +78,19 @@ local TooFaededGroup = augroup("TooFaeded", {})
 local autocmd = vim.api.nvim_create_autocmd
 local yank_group = augroup("HighlightYank", {})
 
--- Public reload helper for :lua R("module").
+-- selene: allow(unused_variable)
 ---@param name string
 ---@return nil
-local function reload(name)
+function R(name)
 	require("plenary.reload").reload_module(name)
 end
--- selene: allow(global_usage)
-_G.R = reload
 
 autocmd("TextYankPost", {
 	group = yank_group,
 	pattern = "*",
 	---@return nil
 	callback = function()
-		vim.highlight.on_yank({
+		vim.hl.on_yank({
 			higroup = "IncSearch",
 			timeout = 40,
 		})
@@ -95,7 +100,15 @@ autocmd("TextYankPost", {
 autocmd({ "BufWritePre" }, {
 	group = TooFaededGroup,
 	pattern = "*",
-	command = [[%s/\s\+$//e]],
+	---@param args vim.api.keyset.create_autocmd.callback_args
+	---@return nil
+	callback = function(args)
+		if vim.wo.diff or not vim.bo[args.buf].modifiable or vim.bo[args.buf].readonly then
+			return
+		end
+
+		vim.cmd([[keepjumps keeppatterns %s/\s\+$//e]])
+	end,
 })
 
 autocmd("LspAttach", {
@@ -115,7 +128,7 @@ autocmd("LspAttach", {
 		end, opts)
 		---@return nil
 		vim.keymap.set("n", "<leader>K", function()
-			vim.lsp.buf.hover()
+			vim.lsp.buf.hover({ border = "rounded" })
 		end, opts)
 		---@return nil
 		vim.keymap.set("n", "<leader>vws", function()
@@ -125,6 +138,8 @@ autocmd("LspAttach", {
 		vim.keymap.set("n", "<leader>vd", function()
 			vim.diagnostic.open_float()
 		end, opts)
+		-- vim.keymap.set("n", "[d", function() vim.diagnostic.goto_next() end, opts)
+		-- vim.keymap.set("n", "]d", function() vim.diagnostic.goto_prev() end, opts)
 		---@return nil
 		vim.keymap.set("n", "<leader>vca", function()
 			vim.lsp.buf.code_action()
@@ -132,10 +147,6 @@ autocmd("LspAttach", {
 		---@return nil
 		vim.keymap.set("n", "<leader>vrn", function()
 			vim.lsp.buf.rename()
-		end, opts)
-		---@return nil
-		vim.keymap.set("i", "<C-h>", function()
-			vim.lsp.buf.signature_help()
 		end, opts)
 	end,
 })

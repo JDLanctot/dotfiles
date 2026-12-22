@@ -1,5 +1,6 @@
 local M = {
-	"mfussenegger/nvim-lint",
+	[1] = "mfussenegger/nvim-lint",
+	ft = { "javascript", "typescript", "javascriptreact", "typescriptreact" },
 }
 
 ---@return nil

@@ -1,14 +1,11 @@
 local M = {
 	{
-		"rcarriga/nvim-notify",
-		dependencies = {
-			"nvim-telescope/telescope.nvim",
-		},
+		[1] = "rcarriga/nvim-notify",
 		keys = {
 			{
-				"<leader>un",
+				[1] = "<leader>un",
 				---@return nil
-				function()
+				[2] = function()
 					require("notify").dismiss({ silent = true, pending = true })
 				end,
 				desc = "Dismiss all Notifications",
@@ -30,7 +27,6 @@ local M = {
 		---@return nil
 		config = function(_, opts)
 			require("notify").setup(opts)
-			require("telescope").load_extension("notify")
 		end,
 	},
 }

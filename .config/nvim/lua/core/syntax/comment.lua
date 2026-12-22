@@ -1,5 +1,6 @@
 local C = {
-	"numToStr/Comment.nvim",
+	[1] = "numToStr/Comment.nvim",
+	event = { "BufReadPost", "BufNewFile" },
 }
 
 ---@return nil
@@ -31,7 +32,8 @@ function C.config()
 end
 
 local T = {
-	"folke/todo-comments.nvim",
+	[1] = "folke/todo-comments.nvim",
+	event = { "BufReadPost", "BufNewFile" },
 	dependencies = {
 		"nvim-lua/plenary.nvim",
 	},
@@ -49,7 +51,7 @@ function T.config()
 		require("todo-comments").jump_prev()
 	end, { desc = "previous todo comment" })
 
-	vim.keymap.set("n", "<leader>z", "<cmd>todotelescope<cr>", { desc = "previous todo comment" })
+	vim.keymap.set("n", "<leader>z", "<cmd>TodoTelescope<cr>", { desc = "previous todo comment" })
 
 	require("todo-comments").setup()
 end

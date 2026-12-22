@@ -1,5 +1,5 @@
 local T = {
-	"nvim-treesitter/nvim-treesitter",
+	[1] = "nvim-treesitter/nvim-treesitter",
 	event = { "BufReadPost", "BufNewFile" },
 	build = ":TSUpdate",
 }
@@ -97,7 +97,8 @@ function T.config()
 end
 
 local C = {
-	"nvim-treesitter/nvim-treesitter-context",
+	[1] = "nvim-treesitter/nvim-treesitter-context",
+	event = { "BufReadPost", "BufNewFile" },
 }
 
 return { T, C }

@@ -250,6 +250,11 @@ Reload profiles:
 
 ## Neovim and editor workflow
 
+See the [Neovim key guide](.config/nvim/KEYBINDS.md) for reviewing agent edits,
+resolving conflicts, navigating with Harpoon 2, and managing tabs and splits.
+Use Space gd to review a working tree, Space pv for netrw and Ctrl+G to toggle
+the file panel. Opening a directory uses netrw. Space h opens the dashboard.
+
 - Open a project: `nvim .`
 - Fuzzy open into Neovim: `fzn`
 - In PowerShell, fuzzy open into VS Code: `fzc`

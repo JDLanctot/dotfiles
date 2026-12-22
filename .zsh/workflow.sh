@@ -16,6 +16,7 @@ ua() {
         if [[ -e "$target" ]]; then echo "Missing $target/bin/activate" >&2; return 1; fi
         uv venv --managed-python --seed -- "$target" || return
     fi
+    # shellcheck source=/dev/null
     . "$target/bin/activate"
 }
 ca() { ua "$@"; }
